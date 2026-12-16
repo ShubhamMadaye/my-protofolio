@@ -1,4 +1,8 @@
+'use client';
+
+import { useRef } from 'react';
 import Link from 'next/link';
+import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import { Project } from '@/types';
 import { Badge } from '@/components/ui/Badge';
 import { ArrowUpRight, ExternalLink, ShieldCheck, Activity, Train, BarChart3, MapPin, CheckCircle2, Cpu } from 'lucide-react';
@@ -10,6 +14,25 @@ interface ProjectCardProps {
 }
 
 export function ProjectCard({ project, index }: ProjectCardProps) {
+  const cardRef = useRef<HTMLDivElement>(null);
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+
+  const rotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [4, -4]), { stiffness: 260, damping: 24 });
+  const rotateY = useSpring(useTransform(mouseX, [-0.5, 0.5], [-4, 4]), { stiffness: 260, damping: 24 });
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = cardRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    mouseX.set((e.clientX - rect.left) / rect.width - 0.5);
+    mouseY.set((e.clientY - rect.top) / rect.height - 0.5);
+  };
+
+  const handleMouseLeave = () => {
+    mouseX.set(0);
+    mouseY.set(0);
+  };
+
   // Tailored Apple-style Visual Interface Mockups for each project
   const renderProjectMockup = (project: Project) => {
     switch (project.id) {
@@ -193,7 +216,13 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
   };
 
   return (
-    <div className="glass-card rounded-3xl p-8 lg:p-10 relative overflow-hidden group border border-white/10 hover:border-indigo-500/50 transition-all duration-500">
+    <motion.div
+      ref={cardRef}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      style={{ rotateX, rotateY, transformPerspective: 1000 }}
+      className="glass-card rounded-3xl p-8 lg:p-10 relative overflow-hidden group border border-white/10 hover:border-indigo-500/50 transition-colors duration-500 will-change-transform"
+    >
       {/* Background Gradient Accent Glow */}
       <div className="absolute -top-24 -right-24 w-72 h-72 bg-gradient-to-br from-indigo-600/10 via-cyan-500/10 to-transparent rounded-full blur-3xl group-hover:scale-125 transition-transform duration-700 pointer-events-none" />
 
@@ -273,11 +302,11 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
         {/* Right Column - Tailored Visual Interface Mockup Preview */}
         <div className="lg:w-5/12 flex items-center justify-center p-6 rounded-2xl bg-slate-950/80 border border-white/10 relative overflow-hidden group-hover:border-indigo-500/40 transition-all duration-300 min-h-[220px]">
           <div className="absolute inset-0 bg-gradient-to-br from-indigo-900/20 via-slate-900/40 to-cyan-900/20 pointer-events-none" />
-          <div className="w-full z-10">
+          <div className="w-full z-10 transition-transform duration-500 ease-out group-hover:scale-[1.03]">
             {renderProjectMockup(project)}
           </div>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }

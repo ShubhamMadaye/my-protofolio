@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { Command, FileText, Menu, X, Search } from 'lucide-react';
 
@@ -66,12 +67,17 @@ export function Navbar({ onOpenCommandPalette }: NavbarProps) {
                 key={link.href}
                 href={link.href}
                 className={cn(
-                  'px-3.5 py-1.5 rounded-full text-xs font-medium transition-all duration-200',
-                  isActive
-                    ? 'bg-indigo-600 text-white shadow-sm'
-                    : 'text-slate-400 hover:text-white hover:bg-white/5'
+                  'relative px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors duration-200',
+                  isActive ? 'text-white' : 'text-slate-400 hover:text-white'
                 )}
               >
+                {isActive && (
+                  <motion.span
+                    layoutId="active-nav-pill"
+                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                    className="absolute inset-0 rounded-full bg-indigo-600 shadow-sm -z-10"
+                  />
+                )}
                 {link.name}
               </Link>
             );

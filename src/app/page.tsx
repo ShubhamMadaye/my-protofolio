@@ -2,9 +2,11 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { motion, AnimatePresence } from 'framer-motion';
 import { FadeIn } from '@/components/animations/FadeIn';
 import { TextReveal } from '@/components/animations/TextReveal';
-import { HeroCanvas } from '@/components/animations/HeroCanvas';
+import { AIEngineeringWorkspace } from '@/components/animations/AIEngineeringWorkspace';
+import { ScrollReveal } from '@/components/animations/ScrollReveal';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { GlassCard } from '@/components/ui/GlassCard';
@@ -19,6 +21,28 @@ import { FileText, Mail, ArrowRight, Sparkles, BrainCircuit, Code, Database, Ser
 export default function Home() {
   const [subtitleIndex, setSubtitleIndex] = useState(0);
   const [activeCategory, setActiveCategory] = useState<string>('All');
+  const [githubStats, setGithubStats] = useState<{
+    publicRepos: number | string;
+    followers: number | string;
+    totalStars: number | string;
+    languages: string;
+  }>({
+    publicRepos: '—',
+    followers: '—',
+    totalStars: '—',
+    languages: 'Python / TS',
+  });
+
+  useEffect(() => {
+    fetch('/api/github')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && typeof data.publicRepos === 'number') {
+          setGithubStats(data);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   // Subtitle typing / cycling interval
   useEffect(() => {
@@ -38,17 +62,13 @@ export default function Home() {
     <div className="space-y-24 md:space-y-32">
       {/* HERO SECTION */}
       <section className="relative min-h-[85vh] flex items-center justify-center px-4 sm:px-6 max-w-7xl mx-auto overflow-hidden">
-        {/* Subtle mesh background glows */}
-        <div className="absolute top-10 left-1/4 w-72 sm:w-96 h-72 sm:h-96 bg-indigo-600/15 rounded-full blur-3xl pointer-events-none animate-pulse-glow" />
-        <div className="absolute bottom-10 right-1/4 w-72 sm:w-96 h-72 sm:h-96 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none animate-pulse-glow" />
-
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center w-full z-10 pt-4 sm:pt-0">
           {/* Left Hero Story Content */}
           <div className="col-span-12 lg:col-span-7 space-y-6 sm:space-y-8 text-left">
             <FadeIn delay={0.1}>
-              <div className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full bg-white/5 border border-white/10 text-[11px] sm:text-xs font-mono text-cyan-300 backdrop-blur-md">
-                <Sparkles className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
-                <span>Available for AI & Full Stack Roles</span>
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-md bg-white/[0.04] border border-white/10 text-[11px] sm:text-xs font-mono text-cyan-300">
+                <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
+                <span>{personalBio.name} — AI / ML Engineer</span>
               </div>
             </FadeIn>
 
@@ -64,52 +84,81 @@ export default function Home() {
             <FadeIn delay={0.4}>
               <div className="min-h-10 flex flex-wrap items-center text-base sm:text-lg md:text-xl font-medium text-slate-400">
                 <span>Specializing as an&nbsp;</span>
-                <span className="text-cyan-300 font-mono font-bold transition-all duration-500 underline decoration-indigo-500/50 underline-offset-4">
-                  {personalBio.subtitles[subtitleIndex]}
-                </span>
+                <AnimatePresence mode="wait">
+                  <motion.span
+                    key={subtitleIndex}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+                    className="text-cyan-300 font-mono font-bold underline decoration-indigo-500/50 underline-offset-4 inline-block"
+                  >
+                    {personalBio.subtitles[subtitleIndex]}
+                  </motion.span>
+                </AnimatePresence>
               </div>
             </FadeIn>
 
             <FadeIn delay={0.5}>
               <p className="text-slate-300 text-sm sm:text-base md:text-lg max-w-xl leading-relaxed">
-                {personalBio.tagline} Focused on bridging high-accuracy machine learning models with responsive Next.js architectures.
+                {personalBio.tagline} Focused on developing practical AI systems, LLM-powered applications, retrieval pipelines and scalable software solutions. Currently pursuing B.E. in Computer Engineering.
               </p>
             </FadeIn>
 
             <FadeIn delay={0.6}>
-              <div className="flex flex-col sm:flex-row sm:items-center gap-3 pt-2">
-                <Link href="/resume" className="w-full sm:w-auto">
-                  <Button variant="primary" size="lg" className="w-full sm:w-auto" icon={<FileText className="w-4 h-4" />}>
-                    View Resume
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                <Link href="/projects" className="w-full sm:w-auto">
+                  <Button variant="primary" size="lg" className="w-full sm:w-auto" icon={<ArrowRight className="w-4 h-4" />}>
+                    View Projects
                   </Button>
                 </Link>
 
-                <a href={personalBio.socials.github} target="_blank" rel="noopener noreferrer" className="w-full sm:w-auto">
-                  <Button variant="glass" size="lg" className="w-full sm:w-auto" icon={<GithubIcon className="w-4 h-4" />}>
-                    GitHub
+                <Link href="/resume" className="w-full sm:w-auto">
+                  <Button variant="glass" size="lg" className="w-full sm:w-auto" icon={<FileText className="w-4 h-4" />}>
+                    Download Resume
                   </Button>
-                </a>
+                </Link>
 
                 <Link href="/contact" className="w-full sm:w-auto">
                   <Button variant="outline" size="lg" className="w-full sm:w-auto" icon={<Mail className="w-4 h-4" />}>
-                    Contact Me
+                    Contact
                   </Button>
                 </Link>
+              </div>
+              <div className="flex items-center gap-4 pt-4 text-xs font-mono text-slate-400">
+                <a
+                  href={personalBio.socials.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 hover:text-white transition-colors"
+                >
+                  <GithubIcon className="w-4 h-4" />
+                  <span>GitHub</span>
+                </a>
+                <span className="text-white/15">/</span>
+                <a
+                  href={personalBio.socials.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-white transition-colors"
+                >
+                  LinkedIn
+                </a>
               </div>
             </FadeIn>
           </div>
 
-          {/* Right Hero Interactive 3D Canvas (Desktop Only) */}
-          <div className="hidden lg:flex lg:col-span-5 relative items-center justify-center">
+          {/* Right Hero Interactive AI Engineering Workspace */}
+          <div className="col-span-12 lg:col-span-5 relative flex items-center justify-center">
             <FadeIn delay={0.4} direction="left" className="w-full">
-              <HeroCanvas />
+              <AIEngineeringWorkspace />
             </FadeIn>
           </div>
         </div>
       </section>
 
       {/* ABOUT PREVIEW & STATS COUNTERS */}
-      <section className="px-4 sm:px-6 max-w-7xl mx-auto">
+      <ScrollReveal className="px-4 sm:px-6 max-w-7xl mx-auto">
         <GlassCard hoverEffect={false} className="p-6 sm:p-10 md:p-14 border border-white/10 relative overflow-hidden">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 items-center">
             <div className="lg:col-span-7 space-y-5 sm:space-y-6">
@@ -140,7 +189,7 @@ export default function Home() {
             </div>
           </div>
         </GlassCard>
-      </section>
+      </ScrollReveal>
 
       {/* FEATURED PROJECTS SHOWCASE */}
       <section className="px-4 sm:px-6 max-w-7xl mx-auto space-y-8 sm:space-y-10">
@@ -277,6 +326,53 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ENGINEERING EVIDENCE */}
+      <ScrollReveal className="px-4 sm:px-6 max-w-7xl mx-auto space-y-8">
+        <div className="space-y-2 max-w-2xl">
+          <Badge variant="glass">Verifiable Proof</Badge>
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white tracking-tight">
+            Engineering Evidence
+          </h2>
+          <p className="text-slate-400 text-sm sm:text-base">
+            A closer look at what I&apos;ve built and how I&apos;ve validated it—connecting core skills directly to source code, experiments, tests, and working systems.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <GlassCard className="p-5 sm:p-6 space-y-2">
+            <div className="text-xs font-mono text-cyan-300 uppercase tracking-wider">Source Code</div>
+            <h3 className="text-base font-semibold text-white">Repositories &amp; APIs</h3>
+            <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
+              FastAPI backends, Kotlin + Jetpack Compose mobile apps, and PostgreSQL + pgvector schemas in CogniCompanion and AEGIS.
+            </p>
+          </GlassCard>
+
+          <GlassCard className="p-5 sm:p-6 space-y-2">
+            <div className="text-xs font-mono text-indigo-300 uppercase tracking-wider">Experiments</div>
+            <h3 className="text-base font-semibold text-white">Model Evaluation</h3>
+            <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
+              Preprocessing pipelines, causal analysis, model comparisons, and SHAP explainability in Customer Intelligence &amp; Causal Decision Engine.
+            </p>
+          </GlassCard>
+
+          <GlassCard className="p-5 sm:p-6 space-y-2">
+            <div className="text-xs font-mono text-emerald-300 uppercase tracking-wider">Testing</div>
+            <h3 className="text-base font-semibold text-white">Validation &amp; Rules</h3>
+            <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
+              Deterministic medication safety rules, structured request/response validation, and automated backend tests.
+            </p>
+          </GlassCard>
+
+          <GlassCard className="p-5 sm:p-6 space-y-2">
+            <div className="text-xs font-mono text-amber-300 uppercase tracking-wider">Live Systems</div>
+            <h3 className="text-base font-semibold text-white">End-to-End Demos</h3>
+            <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
+              Working caregiver portal, WhatsApp doctor connectivity, and interactive case studies with architecture breakdowns.
+            </p>
+          </GlassCard>
+        </div>
+      </ScrollReveal>
+
       {/* GITHUB STATS & METRICS */}
       <section className="px-4 sm:px-6 max-w-7xl mx-auto space-y-6 sm:space-y-8">
         <div className="text-center space-y-2 max-w-xl mx-auto">
@@ -286,20 +382,20 @@ export default function Home() {
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
           <GlassCard className="p-5 sm:p-6 text-center space-y-1">
-            <div className="text-2xl sm:text-3xl font-bold text-indigo-400 font-mono">35+</div>
+            <div className="text-2xl sm:text-3xl font-bold text-indigo-400 font-mono">{githubStats.publicRepos}</div>
             <div className="text-[11px] sm:text-xs text-slate-400">Public Repositories</div>
           </GlassCard>
           <GlassCard className="p-5 sm:p-6 text-center space-y-1">
-            <div className="text-2xl sm:text-3xl font-bold text-cyan-400 font-mono">500+</div>
-            <div className="text-[11px] sm:text-xs text-slate-400">Total Commits</div>
+            <div className="text-2xl sm:text-3xl font-bold text-cyan-400 font-mono">{githubStats.totalStars}</div>
+            <div className="text-[11px] sm:text-xs text-slate-400">Total Stars</div>
           </GlassCard>
           <GlassCard className="p-5 sm:p-6 text-center space-y-1">
-            <div className="text-2xl sm:text-3xl font-bold text-amber-400 font-mono">100%</div>
-            <div className="text-[11px] sm:text-xs text-slate-400">Code Quality & Tests</div>
+            <div className="text-2xl sm:text-3xl font-bold text-amber-400 font-mono">{githubStats.followers}</div>
+            <div className="text-[11px] sm:text-xs text-slate-400">GitHub Followers</div>
           </GlassCard>
           <GlassCard className="p-5 sm:p-6 text-center space-y-1">
-            <div className="text-2xl sm:text-3xl font-bold text-green-400 font-mono">Python/TS</div>
-            <div className="text-[11px] sm:text-xs text-slate-400">Primary Languages</div>
+            <div className="text-lg sm:text-xl font-bold text-green-400 font-mono truncate">{githubStats.languages}</div>
+            <div className="text-[11px] sm:text-xs text-slate-400">Top Languages</div>
           </GlassCard>
         </div>
       </section>

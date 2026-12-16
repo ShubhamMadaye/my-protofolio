@@ -47,9 +47,24 @@ export function AIChatbot() {
   const generateAiReply = (query: string): string => {
     const q = query.toLowerCase();
 
+    // CogniCompanion
+    if (q.includes('cogni') || q.includes('medication') || q.includes('elderly')) {
+      return `CogniCompanion (Implemented) is an integrated elderly medication adherence and safety platform built with Kotlin & Jetpack Compose, FastAPI, PostgreSQL + pgvector, and React + TypeScript. It includes a deterministic medication safety rule engine, adherence tracking, doctor connectivity, and WhatsApp integration.`;
+    }
+
+    // Customer Intelligence & Causal Decision Engine
+    if (q.includes('causal') || q.includes('customer') || q.includes('shap')) {
+      return `Customer Intelligence & Causal Decision Engine (Completed) is a data science & ML project using Python, Pandas, NumPy, Scikit-learn, SQL, and SHAP explainability for customer behaviour analysis, model comparisons, and causal decision analysis.`;
+    }
+
+    // AEGIS
+    if (q.includes('aegis') || q.includes('agent')) {
+      return `AEGIS (In Progress) is an AI agent orchestration system built with Python, FastAPI, and SQLite, exploring structured agent execution, request/response handling, and automated testing.`;
+    }
+
     // Education & CGPA
     if (q.includes('cgpa') || q.includes('grade') || q.includes('college') || q.includes('university') || q.includes('education') || q.includes('degree')) {
-      return `Shubham is pursuing his Bachelor of Engineering in Computer Engineering at the University of Mumbai (2023–2027) with a CGPA of 7.87.`;
+      return `Shubham is pursuing his Bachelor of Engineering in Computer Engineering at the University of Mumbai (2023–2027) with a CGPA of 7.91.`;
     }
 
     // Certifications
